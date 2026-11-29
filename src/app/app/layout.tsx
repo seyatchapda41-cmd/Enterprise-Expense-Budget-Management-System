@@ -1,37 +1,12 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { SessionGuard } from "@/components/auth/session-guard";
-import { AppShell } from "@/components/app-shell";
-import { PlatformGate } from "@/components/platform-gate";
-import { getCurrentProfile, readResetBooksFlag } from "@/lib/auth/profile";
-import { nightFromCookieStore } from "@/lib/themes";
+import { MissingAccount, Shell } from "@/components/shell";
+import { getProfile } from "@/lib/profile";
 
 export const dynamic = "force-dynamic";
 
-export default async function AppLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const profile = await getCurrentProfile();
-  if (!profile) redirect("/login?reason=expired");
-  const [resetBooks, store] = await Promise.all([
-    readResetBooksFlag(),
-    cookies(),
-  ]);
-  const night = nightFromCookieStore(store);
-
-  return (
-    <PlatformGate>
-      <SessionGuard>
-        <AppShell
-          profile={profile}
-          resetBooks={resetBooks}
-          night={night}
-        >
-          {children}
-        </AppShell>
-      </SessionGuard>
-    </PlatformGate>
-  );
+export default async function EmployeeLayout({ children }: { children: React.ReactNode }) {
+  const profile = await getProfile();
+  if (!profile) return <MissingAccount />;
+  if (profile.role === "admin") redirect("/admin");
+  return <Shell profile={profile}>{children}</Shell>;
 }

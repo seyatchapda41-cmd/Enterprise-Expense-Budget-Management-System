@@ -6,9 +6,7 @@ export async function createServerSupabase() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return null;
-
   const cookieStore = await cookies();
-
   return createServerClient(url, key, {
     global: { fetch: supabaseFetch },
     cookies: {
@@ -21,7 +19,7 @@ export async function createServerSupabase() {
             cookieStore.set(name, value, options);
           });
         } catch {
-          // Called from a Server Component; middleware can refresh sessions.
+          // Server Components cannot set cookies. Middleware refreshes the session.
         }
       },
     },

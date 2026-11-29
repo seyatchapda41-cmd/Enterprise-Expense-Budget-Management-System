@@ -33,14 +33,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      { source: "/home", destination: "/signup", permanent: false },
-      { source: "/register", destination: "/signup", permanent: false },
-      { source: "/sign-up", destination: "/signup", permanent: false },
-      { source: "/join", destination: "/signup", permanent: false },
-      { source: "/start", destination: "/signup", permanent: false },
-      { source: "/signin", destination: "/login", permanent: false },
-      { source: "/sign-in", destination: "/login", permanent: false },
-      { source: "/dashboard", destination: "/app", permanent: false },
+      { source: "/signup", destination: "/login", permanent: false },
+      { source: "/pricing", destination: "/", permanent: false },
+      { source: "/checkout", destination: "/", permanent: false },
+      { source: "/dashboard", destination: "/enter", permanent: false },
     ];
   },
 };
