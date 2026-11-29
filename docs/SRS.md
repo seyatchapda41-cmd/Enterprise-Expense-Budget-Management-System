@@ -1,148 +1,221 @@
-# Tempora — Software Requirements Specification
+# Enterprise Expense and Budget Management System — Software Requirements Specification
 
-**Product:** Personal Finance & Savings Goal Tracker  
-**Version:** 2.0  
-**Date:** 27 August 2026  
-**Status:** Authoritative for current development
+**Product:** Enterprise Expense and Budget Management System  
+**Version:** 1.0  
+**Date:** 29 November 2026  
+**Status:** Concept adopted for this project
 
-This document replaces the original client-only SRS. Version 2 adds a first-class **Admin Control Panel** so the founder and designated staff can view, correct, reverse, and oversee every client transaction without sharing a client login.
+This document replaces the personal-finance specification. The product is no longer a private tracker for one person. It is a system one company uses to record expenses, hold departments to a budget, and keep a record of every decision.
 
 ---
 
 ## 1. Purpose
 
-People track money in paper notes and spreadsheets. Tempora is a web product that:
+A company needs to know who spent money, which department it belongs to, whether it was approved, and whether it was paid. Spreadsheets do not keep a status, a receipt, or the name of the person who decided.
 
-1. Lets a client record income and expenses, set savings goals, and see monthly totals.
-2. Lets the company operate Standard (free) and Premium ($20.99 / month) accounts.
-3. Lets founders and moderators **manage the books of every client** from a separate, privileged staff surface.
+The system lets:
 
-The company website (brand, pricing, legal) and the signed-in product share one codebase.
+1. An employee submit an expense claim for their own department.
+2. An admin set departments, categories, employees, and budgets.
+3. An admin approve, reject, or record payment of a claim.
+4. The company see what is waiting, what is approved, what is paid, and what budget remains.
 
----
-
-## 2. Actors
-
-| Actor | Who | Access |
-|---|---|---|
-| Visitor | Anyone not signed in | Public site, signup, checkout, client login |
-| Standard client | Free account, phone login | Own books only. Moderate (3-star) customer service. Monthly transaction cap. |
-| Premium client | Paid account, phone login | Own books only. Priority (4–5 star) customer service. Unlimited savings goals. CSV export. |
-| Moderator | Staff, staff login | All clients' records. Cancel a mistaken client row. Flag a row for review. Answer support. Suspend a client. Cannot rewrite figures, post corrections, refund, or change platform settings. |
-| Founder | Super-admin, staff login | Everything a moderator can do, plus edit a client row, reverse a row (keeping history), post a staff correction, export the platform books, change plans, delete accounts, refund Premium payments, manage the admin team, and toggle platform settings. |
-
-A client never signs in at `/admin/login`. Staff never use `/login` to open the panel. Roles are decided after authentication by `ADMIN_PHONES` (founders) and the `admin_users` table (moderators).
+The currency is Central African CFA francs (FCFA, code XAF). There is one company in this version.
 
 ---
 
-## 3. Surfaces
+## 2. Scope
 
-| Surface | Routes | Audience |
-|---|---|---|
-| Public site | `/`, `/features`, `/how-it-works`, `/security`, `/pricing`, `/about`, `/contact`, `/privacy`, `/terms` | Visitors |
-| Client auth | `/login`, `/signup`, `/forgot-password`, `/checkout` | Visitors becoming clients |
-| Client app | `/app/*` | Standard and Premium clients |
-| Staff auth | `/admin/login` | Founders and moderators |
-| Admin panel | `/admin/*` | Founders and moderators |
+### 2.1 In scope
 
----
+- One company record, with a name and one currency.
+- Two roles: Admin and Employee.
+- Departments, expense categories, and employees created by the admin.
+- Budgets for a department, a category, and a month or a quarter.
+- Expense claims with a draft, a receipt, and a decision.
+- A warning when a claim is above the remaining budget.
+- Reports by department and period.
+- An audit log that the product does not allow anyone to edit.
+- Sign-in that can stay active on more than one device.
 
-## 4. Client functional requirements (v1 retained)
+### 2.2 Out of scope
 
-- **FR-C1** Phone number is the login credential. Password must be at least 8 characters, include one capital letter and one number.
-- **FR-C2** A client records income and expense transactions with category, amount, date, and optional description. Totals update immediately.
-- **FR-C3** A client manages their own categories (income / expense).
-- **FR-C4** A client sets savings goals (title, target, current amount, date) and sees progress.
-- **FR-C5** The dashboard shows all-time balance, this month's income and expenses, and goal progress.
-- **FR-C6** Standard and Premium limits are enforced (monthly transaction cap and goal cap on Standard; unlimited goals and CSV export on Premium).
-- **FR-C7** A client may contact customer service in-app. Premium requests are marked priority.
-- **FR-C8** A client may change plan, sign out, or permanently delete their account.
-- **FR-C9** Row Level Security isolates each client's rows. A client can read staff corrections posted on their account, but cannot edit or delete a row whose origin is `admin` or `reversal`.
-
----
-
-## 5. Admin functional requirements (v2)
-
-### 5.1 Access and roles
-
-- **FR-A1** Staff sign in at `/admin/login` with phone and password. The account must hold a founder or moderator role. A correct password on a non-admin account must not open the panel, and the wording of a refusal must not reveal whether the number is an admin number.
-- **FR-A2** Every admin mutation, successful or denied, is written to the audit trail.
-- **FR-A3** A suspended admin account cannot sign in to the panel.
-- **FR-A4** Maintenance mode hides the public site and client app. The staff door stays reachable so a founder can switch it off.
-
-### 5.2 Client transaction management (core of v2)
-
-The original SRS had no operator. Without this section the company cannot correct a client's books, investigate a dispute, or undo a bad record.
-
-- **FR-T1 View.** Staff with `transactions.view` see every client transaction, newest first, with client name, phone, category, type, amount, date, description, origin, and review state. Search by name, phone, category, or detail. Filter by type, origin, and flagged state.
-- **FR-T2 Client ledger.** Staff open one client's books (`/admin/clients/{id}`) and see that client's income, expenses, net, goals, and full transaction list.
-- **FR-T3 Cancel.** A moderator or founder may delete a **client-origin** row that has not been reversed. This is for a clear mistake (duplicate, wrong client). It is audited. Staff-origin and reversal rows cannot be cancelled this way.
-- **FR-T4 Reverse.** A founder may post a **reversal** row against a live transaction. The original stays visible. The reversal carries the same category and amount, `origin = reversal`, and `reverses_id` pointing at the original. Totals treat a reversal as the opposite sign of the original, so the net effect is zero, and history is preserved.
-- **FR-T5 Edit.** A founder may change amount, date, category, or description on a **client-origin** row that has not been reversed. The edit is audited with before/after values.
-- **FR-T6 Adjust.** A founder may post a **staff correction** (`origin = admin`) onto a client's books: category, amount, date, description. The client sees it and cannot delete it.
-- **FR-T7 Review.** A moderator or founder may flag or clear a flag on any row, with a private reason. The flag is invisible to the client.
-- **FR-T8 Export.** A founder may download the platform transaction list as CSV.
-- **FR-T9 Totals.** Dashboard and admin figures include staff corrections and apply the opposite sign to reversals, so a reversed expense no longer reduces the client's net.
-
-### 5.3 Other admin capabilities
-
-- **FR-A5** View, search, filter, suspend, restore, change plan, reset password, and delete client accounts (plan change and deletion are founder-only).
-- **FR-A6** View Premium payments and mark a payment refunded (founder).
-- **FR-A7** Answer the support queue (open / answered / closed).
-- **FR-A8** Founder-only: manage the admin team, maintenance mode, announcements, and signup switch.
+- A manager role or a separate finance role.
+- Public signup for employees.
+- Payroll, invoices to customers, tax returns, and a general ledger.
+- Bank or mobile-money sync.
+- More than one currency, or more than one company.
+- Live card payments. "Paid" means the admin recorded that the company paid the claim.
+- A native phone app and a public REST API.
+- Password reset, renaming a department, and deleting an employee. Those can be added later.
 
 ---
 
-## 6. Data model (admin-relevant)
+## 3. Definitions
 
-```
-profiles            id, phone, email, full_name, plan, suspended, suspended_reason
-categories          id, user_id, name, type
-transactions        id, user_id, category_id, amount, date, description,
-                    origin ('client' | 'admin' | 'reversal'),
-                    reverses_id, created_by
-transaction_reviews transaction_id, flagged, flag_reason, note, reviewed_by
-                    (no client policies — staff only)
-savings_goals       id, user_id, title, target_amount, current_amount, target_date
-payments            ref, user_id, phone, amount, status
-support_messages    ref, user_id, plan, priority, subject, message, status
-admin_users         phone, role ('founder' | 'moderator')
-admin_audit_log     actor_phone, actor_role, action, target, detail, outcome
-platform_settings   maintenance_mode, announcement, signups_enabled
-```
+| Term | Meaning |
+| --- | --- |
+| Company | The single organization using the system. |
+| Admin | The person who sets up the company and decides claims. |
+| Employee | A person who submits claims for one department. |
+| Claim | One expense: date, category, amount, note, optional receipt, and a status. |
+| Budget line | An amount allowed for one department, one category, and one period. |
+| Remaining budget | The budget line minus claims in that period whose status is paid. |
+| Receipt | A file stored privately and opened only by the owning employee or an admin. |
 
-Amounts are always stored positive. Sign is derived from the category type, then flipped when `origin = reversal`.
+Amounts are stored as positive numbers. The category says what the money was for. The status says where the claim is in the decision.
 
 ---
 
-## 7. Non-functional requirements
+## 4. Actors
 
-- Page load under 3 seconds on a typical connection.
-- HTTPS in production. Service role key never shipped to the browser.
-- Parameterised queries only (Supabase client). No string-built SQL from staff input.
-- Rendered text is not injected as HTML (XSS).
-- Phone numbers and card data: card numbers are never stored; only last four digits. CVC is never stored.
-- Staff login page is `noindex, nofollow`.
+| Actor | Access |
+| --- | --- |
+| First admin | Created once, from a setup page, before any other admin exists. |
+| Admin | All departments, categories, employees, budgets, claims, reports, and the audit log. Cannot decide their own claim. |
+| Employee | Own claims only. Can save a draft and submit. Cannot approve, reject, or mark paid. |
 
----
-
-## 8. Out of scope (unchanged)
-
-Bank sync, multi-currency, crypto, native mobile apps, joint accounts, live card acquiring (checkout is currently a recorded mock payment).
+An employee account is created by an admin. There is no open registration after the first admin exists.
 
 ---
 
-## 9. Acceptance — client transaction management
+## 5. Product surface
 
-A founder signed in at `/admin/login` can:
+One web application. The role chooses the desk after sign-in.
 
-1. Open `/admin/transactions` and see every client's records.
-2. Open a named client's ledger and read income, expense, and net.
-3. Cancel a mistaken client row; it disappears from that client's books.
-4. Reverse a row; both halves remain visible and net to zero.
-5. Edit a client row's amount or category; the client's dashboard totals change.
-6. Post a staff correction; the client can see it and cannot delete it.
-7. Flag a row; the flag is visible in the panel and absent from the client app.
-8. Export CSV of the platform books.
+| Desk | Route | Who |
+| --- | --- | --- |
+| Welcome and sign-in | `/`, `/login` | Anyone |
+| First admin | `/setup` | Used once, while no admin exists |
+| Employee desk | `/app` | Employees |
+| New or open claim | `/app/claims/new`, `/app/claims/{id}` | The employee who owns it |
+| Admin desk | `/admin` | Admins |
+| Admin work | `/admin/claims`, `/admin/budgets`, `/admin/departments`, `/admin/categories`, `/admin/people`, `/admin/audit` | Admins |
 
-A moderator can do 1–3 and 7, and is refused on 4–6 and 8 with an audit entry of `denied`.
+An employee who opens `/admin` is sent back to `/app`. An admin who opens `/app` is sent to `/admin`. Signing out of one device leaves other devices signed in.
+
+---
+
+## 6. Functional requirements
+
+### 6.1 Company and access
+
+- **FR-1** The first visitor who opens setup creates the only initial admin: name, email, password of at least 8 characters, and an optional company name. The password is stored by the authentication service, not in the application tables.
+- **FR-2** After one admin exists, setup closes. Further people are created by an admin.
+- **FR-3** Sign-in uses email and password. A wrong pair is refused without extra detail.
+- **FR-4** The admin creates a department with a name.
+- **FR-5** The admin creates an expense category. The category says whether a receipt is required.
+- **FR-6** The admin creates an employee with a name, email, password, and one department. The new account's role is employee.
+- **FR-7** An employee with no department cannot be stored.
+
+### 6.2 Budgets
+
+- **FR-8** The admin sets a budget line: department, category, period, and an amount of zero or more.
+- **FR-9** A period is a calendar month or a calendar quarter, chosen by year and index.
+- **FR-10** One line exists for a department, category, and period. Saving again updates that line.
+- **FR-11** Remaining budget is the line amount minus paid claims whose expense date falls inside the period and whose department and category match the line. Submitted and approved claims do not reduce the remaining amount.
+
+### 6.3 Claims
+
+- **FR-12** An employee creates a claim with an expense date, a category, an amount greater than zero, and a description. It starts as a draft.
+- **FR-13** The employee can edit a claim while it is a draft or rejected. A submitted, approved, or paid claim is locked for the employee.
+- **FR-14** Submitting a claim whose category requires a receipt, when no receipt is attached, keeps the claim as a draft and tells the employee why.
+- **FR-15** On submit, the system compares the amount with the remaining budget for that department, category, and date. If no budget line covers it, or the amount is above what remains, the claim is still submitted and a warning is stored on the claim.
+- **FR-16** The employee can open their own receipt. Another employee cannot.
+- **FR-17** Status moves only along this path:
+  - Draft → Submitted
+  - Submitted → Approved, or Submitted → Rejected
+  - Rejected → Draft, when the employee edits and later submits again
+  - Approved → Paid
+- **FR-18** The admin approves or rejects only from Submitted. A rejection requires a note.
+- **FR-19** The admin marks paid only from Approved.
+- **FR-20** An admin cannot decide a claim they submitted themselves.
+
+### 6.4 Reports and audit
+
+- **FR-21** The admin dashboard shows, in the company currency: total budget, amount waiting for approval, amount approved but not paid, amount paid, and remaining.
+- **FR-22** The same figures are listed by department and period. Paid claims reduce only the period that contains the expense date.
+- **FR-23** The employee dashboard shows their own counts by status, the amount waiting on the admin, the amount paid to them, and their recent claims.
+- **FR-24** Each important change writes an audit event: admin created, department created, category created, employee created, budget set, claim submitted, claim approved, claim rejected, claim paid. The event stores who did it, what it was, and a detail payload.
+- **FR-25** Audit rows can be read by an admin. The product offers no update and no delete of an audit row.
+
+---
+
+## 7. Data
+
+Stored in Supabase (Postgres). Authentication accounts live in Supabase Auth. The application tables are:
+
+| Table | What it holds |
+| --- | --- |
+| `organization` | One row: company name and currency, default XAF |
+| `departments` | Name |
+| `expense_categories` | Name, and whether a receipt is required |
+| `profiles` | Person, email, role (`admin` or `employee`), and department for an employee |
+| `budgets` | Department, category, period start, period end, amount. The four keys are unique together |
+| `claims` | Employee, department, category, date, amount, description, receipt path, status, budget warning, decision note |
+| `audit_events` | Actor, action, entity, entity id, detail |
+
+Claim status is one of `draft`, `submitted`, `approved`, `rejected`, `paid`.
+
+Receipt files live in a private storage bucket named `receipts`. A signed link is issued only to an admin or to the employee who owns the claim, and the link expires.
+
+Row-level security:
+
+- An employee reads and inserts only their own claims, and only as drafts.
+- An employee updates their own claim only while it is draft or rejected, and the new status may only be draft or submitted.
+- An admin reads and updates claims.
+- An employee cannot set their own role to admin.
+- Audit rows are readable by admins. Writes to the audit log and creation of users use the service role on the server.
+
+The service-role key never goes to the browser.
+
+---
+
+## 8. Quality and security
+
+- **NFR-1** Production is served over HTTPS.
+- **NFR-2** Passwords are handled by Supabase Auth. The application does not store a password column.
+- **NFR-3** Queries go through the database client. User text is not concatenated into SQL.
+- **NFR-4** Page text is rendered as text, not as HTML from the user.
+- **NFR-5** Receipts are not public files.
+- **NFR-6** The employee desk and the admin desk are separate layouts. A person sees only the desk for their role.
+- **NFR-7** The welcome and desk pages stay inside the phone screen: no continuous background motion, and no sideways slide.
+- **NFR-8** A page should become usable within a few seconds on an ordinary connection. This is a target, not a measured guarantee.
+
+---
+
+## 9. Assumptions
+
+- One company, one currency.
+- The admin who creates an employee chooses the starting password and gives it to that person.
+- "Paid" is a record in this system. It does not move money at a bank.
+- A claim counts against the budget of the employee's department, the claim's category, and the period that contains the expense date.
+- Existing personal-finance rows in the database are a previous product. Loading this schema replaces those tables. That replacement is a separate, explicit step. This document does not by itself delete them.
+
+---
+
+## 10. Acceptance
+
+### Access
+
+1. Setup creates the first admin once. A second attempt is refused.
+2. That admin signs in and lands on the admin desk.
+3. An employee created by the admin signs in and lands on the employee desk, and cannot open the admin pages.
+4. Signing out on one device leaves a second device signed in.
+
+### Claims and budget
+
+5. The employee saves a draft and submits it.
+6. A category that requires a receipt refuses submit until a file is attached, and the draft remains.
+7. A claim above the remaining budget is submitted with the warning stored on it.
+8. The admin approves, then marks it paid. The remaining budget falls by that amount.
+9. A submitted claim that is not yet paid does not reduce the remaining budget.
+10. Rejecting a claim requires a note. The employee can edit it and submit again.
+11. The admin cannot approve their own claim.
+12. One employee cannot open another employee's claim or receipt.
+
+### Records
+
+13. Reports show company totals and a row per department and period.
+14. Creating a department, an employee, a budget, and deciding a claim each add an audit event.
+15. The audit list has no edit and no delete action.

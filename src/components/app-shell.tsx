@@ -17,14 +17,14 @@ export function AppShell({
 }) {
   return (
     <FinanceProvider profile={profile} resetBooks={resetBooks}>
-      <div className="flex min-h-dvh flex-col bg-page md:flex-row">
+      <div className="flex min-h-dvh min-w-0 max-w-full flex-col overflow-x-clip bg-page md:flex-row">
         <AppNav
           phone={profile.phone}
           plan={profile.plan}
           night={night}
           fullName={profile.fullName}
         />
-        <div className="flex-1 overflow-auto p-4 sm:p-8">{children}</div>
+        <div className="min-w-0 flex-1 overflow-x-clip p-4 sm:p-8">{children}</div>
       </div>
     </FinanceProvider>
   );

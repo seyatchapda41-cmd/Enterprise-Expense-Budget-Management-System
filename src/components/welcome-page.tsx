@@ -1,9 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  PAYMENT_BRANDS,
-  PaymentBrandMark,
-} from "@/components/payment-brands";
 import { ShareLink } from "@/components/share-link";
 import { APP_NAME } from "@/lib/config";
 import { FEATURES, STEPS, TRUST, USE_CASES } from "@/lib/marketing";
@@ -27,7 +23,7 @@ export function WelcomePage() {
 
       <section
         id="hero"
-        className="relative mx-auto grid min-h-[calc(100dvh-4rem)] max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-20"
+        className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 md:min-h-[calc(100dvh-4rem)] lg:grid-cols-2 lg:py-20"
       >
         <div>
           <div className="welcome-mark mb-6 h-16 w-16 overflow-hidden rounded-[var(--radius-lg)] shadow-lg shadow-navy/20">
@@ -69,24 +65,6 @@ export function WelcomePage() {
             <Link href="/#how-it-works" className="btn-secondary px-5 py-2.5">
               See how it works
             </Link>
-          </div>
-          <div
-            className="welcome-rise mt-8 max-w-lg"
-            style={{ animationDelay: "640ms" }}
-          >
-            <p className="text-sm font-medium">Pay with</p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {PAYMENT_BRANDS.map((item) => (
-                <Link
-                  key={item.id}
-                  href="/checkout"
-                  className="flex items-center gap-2 rounded-lg border border-line bg-card px-3 py-2"
-                >
-                  <PaymentBrandMark id={item.id} />
-                  <span className="text-sm font-medium">{item.label}</span>
-                </Link>
-              ))}
-            </div>
           </div>
           <p
             className="welcome-rise mt-4 text-sm text-mute"

@@ -35,7 +35,7 @@ export function AppNav({
   const pathname = usePathname();
 
   return (
-    <aside className="app-sidebar flex w-full flex-col border-b md:h-dvh md:w-64 md:border-b-0 md:border-r">
+    <aside className="app-sidebar flex w-full max-w-full flex-col border-b md:h-dvh md:w-64 md:border-b-0 md:border-r">
       <div className="flex items-center justify-between gap-2 px-4 py-4">
         <Logo tone="light" href="/app/account" />
         <div className="flex items-center gap-2">
@@ -62,7 +62,7 @@ export function AppNav({
         </div>
       </div>
       <p className="truncate px-4 pb-3 text-sm font-medium md:hidden">{fullName}</p>
-      <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible md:px-3">
+      <nav className="flex max-w-full gap-1 overflow-x-auto overscroll-x-contain px-3 pb-3 md:flex-col md:overflow-visible md:px-3">
         {NAV.map((item) => {
           const active =
             item.href === "/app"

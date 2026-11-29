@@ -318,12 +318,16 @@ html,
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 .btn-primary {
@@ -828,6 +832,7 @@ body {
 .welcome-landscape {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -835,6 +840,13 @@ body {
   object-fit: cover;
   object-position: center 42%;
   animation: welcome-kenburns 28s ease-in-out infinite alternate;
+}
+
+@media (max-width: 767px) {
+  .welcome-landscape-img {
+    animation: none;
+    transform: none;
+  }
 }
 
 .welcome-landscape-veil {
